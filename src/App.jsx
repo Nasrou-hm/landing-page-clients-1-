@@ -5,21 +5,29 @@ import wilayas from "./data/algeriaWilayas.json";
 import deliveryPrices from "./config/deliveryPrices.json";
 import { buildWhatsAppOrderUrl } from "./whatsapp";
 import "./App.css";
+import { ClockCheck } from "lucide-react";
 
 const Marquee = MarqueeModule.default;
 
-const images = ["one.jpg", "tow.jpg", "three.jpg", "/5em.jpg"];
-const promotionalImages = ["/1er.jpg", "/2em.jpg", "/3em.jpg", "/4em.jpg", ];
+const images = ["one.jpg", "tow.jpg", "three.jpg",];
+const promotionalImages = ["/1er.jpg", "/2em.jpg", "/3em.jpg", "/5em.jpg" , "/7em.jpg" , "/6em.jpg" ];
 const productConfig = {
-  name: "Red Croc-Embossed Shoulder Bag ",
-  oldPrice: "6000 DA",
-  currentPrice: 4500,
+  name: "Outfit masculino Old money",
+  oldPrice: "18500 DA",
+  currentPrice: 17000,
   offre: "25% "
 };
 const deliveryMethodLabels = {
   home: "توصيل إلى المنزل",
   office: "توصيل إلى المكتب / البلدية"
 };
+const productColors = [
+  { value: "Dark Red", label: "أحمر داكن", className: "dark-red" },
+  { value: "Dark Gray", label: "رمادي داكن", className: "dark-gray" },
+  { value: "Dark Blue", label: "أزرق داكن", className: "dark-blue" }
+];
+const clothingSizes = ["M", "L", "XL"];
+const shoeSizes = ["40", "41", "42", "44"];
 
 function formatPrice(price) {
   return typeof price === "number" && Number.isFinite(price)
@@ -45,8 +53,8 @@ function BenefitsMarquee() {
         توصيل لـ 69 ولاية
       </span>
       <span className="flex items-center gap-2 mx-8">
-        <RotateCcw size={25} />
-       توصيل سريع ومضمون
+        <ClockCheck size={25} />
+        توصيل سريع ومضمون
       </span>
       <span className="flex items-center gap-2 mx-8">
         <Phone size={25} />
@@ -141,7 +149,10 @@ function OrderForm({ sectionRef }) {
     phone: "",
     wilayaCode: "",
     municipality: "",
-    deliveryMethod: ""
+    deliveryMethod: "",
+    color: "",
+    clothingSize: "",
+    shoeSize: ""
   });
   const [errors, setErrors] = useState({});
   const [submissionMessage, setSubmissionMessage] = useState("");
@@ -194,6 +205,15 @@ function OrderForm({ sectionRef }) {
     if (!deliveryMethodLabels[formData.deliveryMethod]) {
       nextErrors.deliveryMethod = "يرجى اختيار طريقة التوصيل.";
     }
+    if (!productColors.some((color) => color.value === formData.color)) {
+      nextErrors.color = "يرجى اختيار لون المنتج.";
+    }
+    if (!clothingSizes.includes(formData.clothingSize)) {
+      nextErrors.clothingSize = "يرجى اختيار المقاس.";
+    }
+    if (!shoeSizes.includes(formData.shoeSize)) {
+      nextErrors.shoeSize = "يرجى اختيار مقاس الحذاء.";
+    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -207,6 +227,9 @@ function OrderForm({ sectionRef }) {
       wilaya: selectedWilaya.name.trim(),
       municipality: formData.municipality,
       deliveryMethod: deliveryMethodLabels[formData.deliveryMethod],
+      color: formData.color,
+      clothingSize: formData.clothingSize,
+      shoeSize: formData.shoeSize,
       productPrice: productConfig.currentPrice,
       deliveryPrice,
       totalPrice
@@ -224,6 +247,105 @@ function OrderForm({ sectionRef }) {
         <p className="order-form__description">
           أدخل بياناتك لاختيار عنوان التوصيل.
         </p>
+
+        <div className="order-form__variants">
+          <fieldset
+            className="order-form__variant"
+            aria-describedby={errors.color ? "order-color-error" : undefined}
+          >
+            <legend>اللون</legend>
+            <div className="order-form__swatches">
+              {productColors.map((color) => (
+                <button
+                  key={color.value}
+                  className={`order-form__swatch ${
+                    formData.color === color.value
+                      ? "order-form__swatch--selected"
+                      : ""
+                  }`}
+                  type="button"
+                  aria-label={`${color.value} (${color.label})`}
+                  aria-pressed={formData.color === color.value}
+                  onClick={() => updateField("color", color.value)}
+                >
+                  <span
+                    className={`order-form__swatch-color order-form__swatch-color--${color.className}`}
+                    aria-hidden="true"
+                  />
+                  <span>{color.label}</span>
+                </button>
+              ))}
+            </div>
+            {errors.color && (
+              <span className="order-form__error" id="order-color-error">
+                {errors.color}
+              </span>
+            )}
+          </fieldset>
+
+          <fieldset
+            className="order-form__variant"
+            aria-describedby={
+              errors.clothingSize ? "order-clothing-size-error" : undefined
+            }
+          >
+            <legend>مقاس الملابس</legend>
+            <div className="order-form__options">
+              {clothingSizes.map((size) => (
+                <button
+                  key={size}
+                  className={`order-form__option ${
+                    formData.clothingSize === size
+                      ? "order-form__option--selected"
+                      : ""
+                  }`}
+                  type="button"
+                  aria-pressed={formData.clothingSize === size}
+                  onClick={() => updateField("clothingSize", size)}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+            {errors.clothingSize && (
+              <span
+                className="order-form__error"
+                id="order-clothing-size-error"
+              >
+                {errors.clothingSize}
+              </span>
+            )}
+          </fieldset>
+
+          <fieldset
+            className="order-form__variant"
+            aria-describedby={errors.shoeSize ? "order-shoe-size-error" : undefined}
+          >
+            <legend>مقاس الحذاء</legend>
+            <div className="order-form__options">
+              {shoeSizes.map((size) => (
+                <button
+                  key={size}
+                  className={`order-form__option ${
+                    formData.shoeSize === size
+                      ? "order-form__option--selected"
+                      : ""
+                  }`}
+                  type="button"
+                  aria-pressed={formData.shoeSize === size}
+                  onClick={() => updateField("shoeSize", size)}
+                >
+                  {size}
+                </button>
+              ))}
+            </div>
+            {errors.shoeSize && (
+              <span className="order-form__error" id="order-shoe-size-error">
+                {errors.shoeSize}
+              </span>
+            )}
+          </fieldset>
+        </div>
 
         <div className="order-form__fields">
           <div className="order-form__field">
@@ -397,7 +519,7 @@ function ImageCarousel({ onDiscoverMore }) {
   useEffect(() => {
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % images.length);
-    }, 4000);
+    }, 2000);
 
     return () => clearInterval(interval);
   }, []);

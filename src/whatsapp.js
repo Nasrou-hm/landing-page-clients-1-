@@ -7,6 +7,9 @@ export function buildWhatsAppOrderUrl({
   wilaya,
   municipality,
   deliveryMethod,
+  color,
+  clothingSize,
+  shoeSize,
   productPrice,
   deliveryPrice,
   totalPrice
@@ -25,7 +28,10 @@ export function buildWhatsAppOrderUrl({
     `📞 رقم الهاتف: ${phone}`,
     `📍 الولاية: ${wilayaCode} - ${wilaya}`,
     `🏘️ البلدية: ${municipality}`,
-    `طريقة التوصيل: ${deliveryMethod}`
+    `طريقة التوصيل: ${deliveryMethod}`,
+    `اللون: ${color}`,
+    `مقاس الملابس: ${clothingSize}`,
+    `مقاس الحذاء: ${shoeSize}`
   ].join("\n");
 
   return `https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(message)}`;
